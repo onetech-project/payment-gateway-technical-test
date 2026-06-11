@@ -7,6 +7,7 @@ import id.co.manjo.paymentgateway.entity.TransactionStatus;
 import id.co.manjo.paymentgateway.exception.DuplicatePartnerReferenceException;
 import id.co.manjo.paymentgateway.exception.InvalidAmountException;
 import id.co.manjo.paymentgateway.repository.TransactionRepository;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -39,6 +40,8 @@ public class QrService {
             throw new InvalidAmountException("amount.value must be greater than 0");
         }
 
+        // Fast pre-check for the common case; the unique constraint + catch below
+        // closes the TOCTOU window so concurrent duplicates also return a clean 409.
         if (repository.existsByPartnerReferenceNumber(request.getPartnerReferenceNo())) {
             throw new DuplicatePartnerReferenceException(request.getPartnerReferenceNo());
         }
@@ -59,7 +62,13 @@ public class QrService {
         tx.setStatus(TransactionStatus.INITIATED);
         tx.setQrContent(qrContent);
         tx.setTransactionDate(OffsetDateTime.now());
-        repository.save(tx);
+
+        try {
+            repository.saveAndFlush(tx);
+        } catch (DataIntegrityViolationException e) {
+            // Lost a race on the unique partnerReferenceNo constraint.
+            throw new DuplicatePartnerReferenceException(request.getPartnerReferenceNo());
+        }
 
         return GenerateQrResponse.success(referenceNo, request.getPartnerReferenceNo(), qrContent);
     }

@@ -66,6 +66,10 @@ npx expo start --web
 The frontend reads `EXPO_PUBLIC_API_BASE_URL` (default `http://localhost:8080`). For a
 physical device, copy `.env.example` to `.env` and set your machine's LAN IP.
 
+**CORS:** the API allows the Expo Web/Metro dev origins by default. If your web app runs on
+a different origin, set `MANJO_CORS_ORIGINS` (comma-separated) on the backend — e.g.
+`MANJO_CORS_ORIGINS=http://localhost:8081,http://localhost:19006`.
+
 ## Signature recipe (simulated SNAP)
 
 Both write endpoints require `X-TIMESTAMP` and `X-SIGNATURE` headers:

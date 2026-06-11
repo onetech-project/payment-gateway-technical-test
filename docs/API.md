@@ -32,8 +32,9 @@ and returns a dummy QRIS payload.
 }
 ```
 
-**Errors** — `400` amount ≤ 0 (`4004701`) · `401` invalid signature (`4010000`) · `409`
-duplicate `partnerReferenceNo` (`4094700`).
+**Errors** — `400` amount ≤ 0 (`4004701`) · `400` malformed JSON (`4000001`) · `401`
+invalid signature (`4010000`) · `409` duplicate `partnerReferenceNo` (`4094700`, returned
+even under concurrent duplicates).
 
 ---
 
@@ -61,7 +62,14 @@ callback, and fires the outbound Payment Notification when settled.
 `transactionStatusDesc` maps to status: `Success`→`PAID`, `Expired`→`EXPIRED`,
 `Pending`→`INITIATED`, anything else→`FAILED`.
 
-**Errors** — `401` invalid signature (`4010000`) · `404` reference not found (`4045100`).
+**Idempotency & state machine** — a transaction can only be settled once (out of
+`INITIATED`). A repeat callback with the **same** outcome is acknowledged as a no-op
+(200, `paidDate` preserved); a callback with a **different** terminal status is rejected
+with `409` so a settled payment can't be flipped (e.g. `PAID`→`FAILED`).
+
+**Errors** — `400` amount mismatch vs. stored transaction (`4005101`) · `401` invalid
+signature (`4010000`) · `404` reference not found (`4045100`) · `409` conflicting state
+transition (`4095101`).
 
 ---
 

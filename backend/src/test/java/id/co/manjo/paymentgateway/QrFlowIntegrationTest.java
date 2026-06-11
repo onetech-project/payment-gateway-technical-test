@@ -172,6 +172,111 @@ class QrFlowIntegrationTest {
         assertThat(resp.getBody()).contains("A0000000571");
     }
 
+    @Test
+    void payment_replaySameStatus_isIdempotent() {
+        String partnerRef = uniquePartnerRef("replay");
+        String referenceNo = generateTransaction(partnerRef, "10000.00");
+        settle(referenceNo, partnerRef, "Success", "10000.00");
+
+        // Second identical callback must not change paidDate or re-process.
+        ResponseEntity<String> replay = settle(referenceNo, partnerRef, "Success", "10000.00");
+        assertThat(replay.getStatusCode()).isEqualTo(HttpStatus.OK);
+
+        ResponseEntity<String> lookup =
+                rest.getForEntity(url("/api/v1/qr/transactions/" + referenceNo), String.class);
+        assertThat(lookup.getBody()).contains("\"status\":\"PAID\"");
+        assertThat(lookup.getBody()).contains("\"paidDate\":\"2025-09-21");
+    }
+
+    @Test
+    void payment_failedAfterPaid_returns409_andKeepsPaidState() {
+        String partnerRef = uniquePartnerRef("conflict");
+        String referenceNo = generateTransaction(partnerRef, "10000.00");
+        settle(referenceNo, partnerRef, "Success", "10000.00");
+
+        ResponseEntity<String> failed = settle(referenceNo, partnerRef, "Failed", "10000.00");
+        assertThat(failed.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+
+        // The transaction must remain PAID with its paidDate intact.
+        ResponseEntity<String> lookup =
+                rest.getForEntity(url("/api/v1/qr/transactions/" + referenceNo), String.class);
+        assertThat(lookup.getBody()).contains("\"status\":\"PAID\"");
+        assertThat(lookup.getBody()).contains("\"paidDate\":\"2025-09-21");
+    }
+
+    @Test
+    void payment_amountMismatch_returns400() {
+        String partnerRef = uniquePartnerRef("mismatch");
+        String referenceNo = generateTransaction(partnerRef, "10000.00");
+
+        ResponseEntity<String> resp = settle(referenceNo, partnerRef, "Success", "99999.00");
+        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(resp.getBody()).contains("does not match");
+    }
+
+    @Test
+    void generate_duplicatePartnerReference_returns409() {
+        String partnerRef = uniquePartnerRef("dup");
+        generateTransaction(partnerRef, "10000.00");
+
+        String body = """
+                {"partnerReferenceNo":"%s","merchantId":"EP1",
+                 "amount":{"value":"10000.00","currency":"IDR"}}""".formatted(partnerRef);
+        ResponseEntity<String> dup = rest.postForEntity(url("/api/v1/qr/generate"),
+                new HttpEntity<>(body, signedHeaders("/api/v1/qr/generate", body)), String.class);
+
+        assertThat(dup.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+        assertThat(dup.getBody()).contains("Duplicate");
+    }
+
+    @Test
+    void generate_malformedJson_returns400() {
+        String body = "{ this is not valid json ";
+        ResponseEntity<String> resp = rest.postForEntity(url("/api/v1/qr/generate"),
+                new HttpEntity<>(body, signedHeaders("/api/v1/qr/generate", body)), String.class);
+        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    void search_invalidDateParam_returns400() {
+        ResponseEntity<String> resp = rest.exchange(
+                url("/api/v1/qr/transactions?transactionDate=not-a-date"),
+                HttpMethod.GET, HttpEntity.EMPTY, String.class);
+        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    void cors_requestWithOrigin_isAllowed() {
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("Origin", "http://localhost:8081");
+        ResponseEntity<String> resp = rest.exchange(
+                url("/api/v1/qr/transactions"), HttpMethod.GET, new HttpEntity<>(headers), String.class);
+        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(resp.getHeaders().getAccessControlAllowOrigin()).isEqualTo("http://localhost:8081");
+    }
+
+    /** Generates a transaction and returns its referenceNo. */
+    private String generateTransaction(String partnerRef, String amountValue) {
+        String body = """
+                {"partnerReferenceNo":"%s","merchantId":"EP1",
+                 "amount":{"value":"%s","currency":"IDR"}}""".formatted(partnerRef, amountValue);
+        ResponseEntity<String> resp = rest.postForEntity(url("/api/v1/qr/generate"),
+                new HttpEntity<>(body, signedHeaders("/api/v1/qr/generate", body)), String.class);
+        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.OK);
+        return readField(resp.getBody(), "referenceNo");
+    }
+
+    /** Sends a payment callback for the given reference and returns the raw response. */
+    private ResponseEntity<String> settle(String referenceNo, String partnerRef, String statusDesc, String amountValue) {
+        String body = """
+                {"originalReferenceNo":"%s","originalPartnerReferenceNo":"%s",
+                 "transactionStatusDesc":"%s","paidTime":"2025-09-21T09:25:00+07:00",
+                 "amount":{"value":"%s","currency":"IDR"}}"""
+                .formatted(referenceNo, partnerRef, statusDesc, amountValue);
+        return rest.postForEntity(url("/api/v1/qr/payment"),
+                new HttpEntity<>(body, signedHeaders("/api/v1/qr/payment", body)), String.class);
+    }
+
     private String readField(String json, String field) {
         try {
             return objectMapper.readTree(json).get(field).asText();

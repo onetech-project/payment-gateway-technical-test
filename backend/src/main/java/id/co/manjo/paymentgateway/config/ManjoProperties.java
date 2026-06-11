@@ -2,6 +2,8 @@ package id.co.manjo.paymentgateway.config;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
+import java.util.List;
+
 /**
  * Strongly-typed binding for the {@code manjo.*} settings in application.yml.
  */
@@ -10,6 +12,7 @@ public class ManjoProperties {
 
     private final Security security = new Security();
     private final Notification notification = new Notification();
+    private final Cors cors = new Cors();
 
     public Security getSecurity() {
         return security;
@@ -17,6 +20,10 @@ public class ManjoProperties {
 
     public Notification getNotification() {
         return notification;
+    }
+
+    public Cors getCors() {
+        return cors;
     }
 
     public static class Security {
@@ -52,6 +59,22 @@ public class ManjoProperties {
 
         public void setCallbackUrl(String callbackUrl) {
             this.callbackUrl = callbackUrl;
+        }
+    }
+
+    public static class Cors {
+        /**
+         * Origins allowed to call the API from a browser. Matched as patterns, so the
+         * default "*" works (no credentials are used). Tighten for production.
+         */
+        private List<String> allowedOrigins = List.of("*");
+
+        public List<String> getAllowedOrigins() {
+            return allowedOrigins;
+        }
+
+        public void setAllowedOrigins(List<String> allowedOrigins) {
+            this.allowedOrigins = allowedOrigins;
         }
     }
 }
