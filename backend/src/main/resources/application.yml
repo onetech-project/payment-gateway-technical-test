@@ -1,0 +1,38 @@
+spring:
+  application:
+    name: manjo-payment-gateway
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:manjo_pg}
+    username: ${DB_USER:manjo}
+    password: ${DB_PASSWORD:manjo}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate.format_sql: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+server:
+  port: 8080
+
+# Manjo payment-gateway specific settings
+manjo:
+  security:
+    # Shared secret used to simulate SNAP HMAC-SHA256 signature validation.
+    client-secret: ${MANJO_CLIENT_SECRET:manjo-super-secret-key}
+    # Max clock skew (seconds) allowed between X-TIMESTAMP and server time.
+    timestamp-tolerance-seconds: ${MANJO_TS_TOLERANCE:300}
+  notification:
+    # Outbound Payment Notification target. Defaults to the local demo sink.
+    callback-url: ${MANJO_NOTIFICATION_URL:http://localhost:8080/api/v1/qr/notify-sink}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  level:
+    id.co.manjo: INFO

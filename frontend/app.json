@@ -1,0 +1,30 @@
+{
+  "expo": {
+    "name": "Manjo Merchant Tracker",
+    "slug": "manjo-merchant-tracker",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "manjotracker",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "backgroundColor": "#0B3D6B"
+    },
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#0B3D6B"
+      }
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": ["expo-router"],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

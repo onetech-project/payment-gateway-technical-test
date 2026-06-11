@@ -1,0 +1,36 @@
+{
+  "name": "Manjo Payment Gateway",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "app",
+  "workspaceFolder": "/workspaces/technical-test",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "20"
+    }
+  },
+  "forwardPorts": [8080, 8081, 19000, 19006, 5432],
+  "portsAttributes": {
+    "8080": { "label": "Spring Boot API" },
+    "8081": { "label": "Expo / Metro" },
+    "19006": { "label": "Expo Web" },
+    "5432": { "label": "PostgreSQL" }
+  },
+  "postCreateCommand": "cd backend && ./mvnw -q -DskipTests dependency:go-offline || true; cd ../frontend && npm install || true",
+  "remoteEnv": {
+    "DB_HOST": "db",
+    "DB_PORT": "5432",
+    "DB_NAME": "manjo_pg",
+    "DB_USER": "manjo",
+    "DB_PASSWORD": "manjo"
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "vscjava.vscode-java-pack",
+        "pivotal.vscode-spring-boot",
+        "expo.vscode-expo-tools",
+        "dbaeumer.vscode-eslint"
+      ]
+    }
+  }
+}

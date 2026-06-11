@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: manjo_pg
+      POSTGRES_USER: manjo
+      POSTGRES_PASSWORD: manjo
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U manjo -d manjo_pg"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    image: mcr.microsoft.com/devcontainers/java:21
+    command: sleep infinity
+    volumes:
+      - ..:/workspaces/technical-test:cached
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: manjo_pg
+      DB_USER: manjo
+      DB_PASSWORD: manjo
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
