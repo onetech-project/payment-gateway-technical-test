@@ -43,14 +43,17 @@ public class QrController {
                     example = "2025-07-25T10:15:00+07:00"),
             @Parameter(name = "X-SIGNATURE", in = ParameterIn.HEADER, required = true,
                     description = "HMAC-SHA256 over the canonical request "
-                            + "(generate one with tools/sign.mjs)")})
+                            + "(generate one with tools/sign.mjs)",
+                    example = "9f2d1e8c7b6a5d4e3f2a1b0c9d8e7f6a5b4c3d2e1f0a9b8c7d6e5f4a3b2c1d0e")})
     @ApiResponses({
             @ApiResponse(responseCode = "200",
                     description = "QR generated — responseCode 2004700"),
             @ApiResponse(responseCode = "400",
                     description = "Validation failure (missing field, malformed or non-positive amount)"),
             @ApiResponse(responseCode = "401",
-                    description = "Missing or invalid X-SIGNATURE / X-TIMESTAMP")})
+                    description = "Missing or invalid X-SIGNATURE / X-TIMESTAMP"),
+            @ApiResponse(responseCode = "409",
+                    description = "Duplicate partnerReferenceNo")})
     public ResponseEntity<GenerateQrResponse> generate(@Valid @RequestBody GenerateQrRequest request) {
         return ResponseEntity.ok(qrService.generate(request));
     }
@@ -65,16 +68,19 @@ public class QrController {
                     example = "2025-07-25T10:15:00+07:00"),
             @Parameter(name = "X-SIGNATURE", in = ParameterIn.HEADER, required = true,
                     description = "HMAC-SHA256 over the canonical request "
-                            + "(generate one with tools/sign.mjs)")})
+                            + "(generate one with tools/sign.mjs)",
+                    example = "9f2d1e8c7b6a5d4e3f2a1b0c9d8e7f6a5b4c3d2e1f0a9b8c7d6e5f4a3b2c1d0e")})
     @ApiResponses({
             @ApiResponse(responseCode = "200",
                     description = "Payment applied — responseCode 2005100"),
             @ApiResponse(responseCode = "400",
-                    description = "Validation failure (missing field, malformed amount)"),
+                    description = "Validation failure (missing field, malformed amount, or amount mismatch with original)"),
             @ApiResponse(responseCode = "401",
                     description = "Missing or invalid X-SIGNATURE / X-TIMESTAMP"),
             @ApiResponse(responseCode = "404",
-                    description = "Unknown originalReferenceNo")})
+                    description = "Unknown originalReferenceNo"),
+            @ApiResponse(responseCode = "409",
+                    description = "Transaction already settled, expired, or concurrent update conflict")})
     public ResponseEntity<PaymentResponse> payment(@Valid @RequestBody PaymentRequest request) {
         return ResponseEntity.ok(paymentService.applyPayment(request));
     }
