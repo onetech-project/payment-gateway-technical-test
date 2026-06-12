@@ -13,7 +13,7 @@ import java.time.OffsetDateTime;
 public class PaymentRequest {
 
     @Schema(description = "referenceNo returned by /generate for the transaction being settled",
-            example = "QR2025072500001")
+            example = "A0000000001")
     @NotBlank(message = "originalReferenceNo is required")
     @Size(max = 64, message = "originalReferenceNo must be at most 64 characters")
     private String originalReferenceNo;
@@ -23,7 +23,8 @@ public class PaymentRequest {
     @Size(max = 128, message = "originalPartnerReferenceNo must be at most 128 characters")
     private String originalPartnerReferenceNo;
 
-    @Schema(description = "Settlement outcome, e.g. SUCCESS or FAILED", example = "SUCCESS")
+    @Schema(description = "Payment outcome; 'success'/'paid'/'settled' map to PAID, "
+            + "'expired' to EXPIRED, anything else to FAILED (case-insensitive)", example = "success")
     @NotBlank(message = "transactionStatusDesc is required")
     @Size(max = 64, message = "transactionStatusDesc must be at most 64 characters")
     private String transactionStatusDesc;
