@@ -39,6 +39,8 @@ public class AppProperties {
         private String clientSecret = DEFAULT_CLIENT_SECRET;
         /** Allowed clock skew (seconds) between X-TIMESTAMP and server time. */
         private long timestampToleranceSeconds = 60;
+        /** Whether the demo-only POST /api/v1/qr/demo/sign endpoint is exposed. */
+        private boolean demoSignEnabled = true;
 
         public String getClientSecret() {
             return clientSecret;
@@ -54,6 +56,14 @@ public class AppProperties {
 
         public void setTimestampToleranceSeconds(long timestampToleranceSeconds) {
             this.timestampToleranceSeconds = timestampToleranceSeconds;
+        }
+
+        public boolean isDemoSignEnabled() {
+            return demoSignEnabled;
+        }
+
+        public void setDemoSignEnabled(boolean demoSignEnabled) {
+            this.demoSignEnabled = demoSignEnabled;
         }
     }
 

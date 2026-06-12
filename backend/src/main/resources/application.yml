@@ -25,6 +25,8 @@ app:
     client-secret: ${APP_CLIENT_SECRET:test-super-secret-key}
     # Max clock skew (seconds) allowed between X-TIMESTAMP and server time.
     timestamp-tolerance-seconds: ${APP_TS_TOLERANCE:60}
+    # Exposes POST /api/v1/qr/demo/sign so the UI can sign demo requests. DEMO ONLY.
+    demo-sign-enabled: ${APP_DEMO_SIGN_ENABLED:true}
   qr:
     # How long a generated QR stays payable before it is treated as EXPIRED.
     expiry-minutes: ${APP_QR_EXPIRY_MINUTES:30}
