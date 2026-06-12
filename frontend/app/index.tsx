@@ -1,4 +1,4 @@
-import { useQuery, UseQueryResult } from '@tanstack/react-query';
+import { useQuery, useQueryClient, UseQueryResult } from '@tanstack/react-query';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useState } from 'react';
 import {
@@ -16,6 +16,8 @@ import {
 import { searchTransactions, TransactionFilters, TransactionView } from '@/api/client';
 import { TransactionCard } from '@/components/TransactionCard';
 import { TransactionTable } from '@/components/TransactionTable';
+import { GenerateQrForm } from '@/components/GenerateQrForm';
+import { PaymentForm } from '@/components/PaymentForm';
 import { useResponsive } from '@/hooks/useResponsive';
 import { colors, font, gradient, radius, shadow, spacing } from '@/theme';
 
@@ -25,6 +27,13 @@ export default function TrackerScreen() {
   const { isWide } = useResponsive();
   const [form, setForm] = useState<TransactionFilters>({});
   const [applied, setApplied] = useState<TransactionFilters>({});
+  const queryClient = useQueryClient();
+  const [showGenerate, setShowGenerate] = useState(false);
+  const [showPay, setShowPay] = useState(false);
+
+  const onWriteSuccess = () => {
+    queryClient.invalidateQueries({ queryKey: ['transactions'] });
+  };
 
   const query = useQuery({
     queryKey: ['transactions', applied],
@@ -43,6 +52,20 @@ export default function TrackerScreen() {
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <View style={[styles.content, isWide && styles.contentWide]}>
+        <View style={styles.actionRow}>
+          <Pressable onPress={() => setShowGenerate(true)}>
+            <LinearGradient colors={gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.actionPrimary}>
+              <Text style={styles.actionPrimaryText}>Generate QR</Text>
+            </LinearGradient>
+          </Pressable>
+          <Pressable onPress={() => setShowPay(true)} style={styles.actionSecondary}>
+            <Text style={styles.actionSecondaryText}>Pay</Text>
+          </Pressable>
+        </View>
+
+        <GenerateQrForm visible={showGenerate} onClose={() => setShowGenerate(false)} onSuccess={onWriteSuccess} />
+        <PaymentForm visible={showPay} onClose={() => setShowPay(false)} onSuccess={onWriteSuccess} />
+
         <FilterPanel
           form={form}
           setField={setField}
@@ -245,6 +268,22 @@ const styles = StyleSheet.create({
   container: { padding: spacing.lg, alignItems: 'center' },
   content: { width: '100%', maxWidth: 480 },
   contentWide: { maxWidth: 1180 },
+  actionRow: { flexDirection: 'row', gap: spacing.md, marginBottom: spacing.lg },
+  actionPrimary: {
+    paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.md,
+    borderRadius: radius.sm,
+    alignItems: 'center',
+  },
+  actionPrimaryText: { color: '#FFFFFF', fontFamily: font.extrabold },
+  actionSecondary: {
+    paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.md,
+    borderRadius: radius.sm,
+    alignItems: 'center',
+    backgroundColor: colors.inputFill,
+  },
+  actionSecondaryText: { color: colors.textMuted, fontFamily: font.bold },
 
   panel: {
     backgroundColor: colors.surface,
