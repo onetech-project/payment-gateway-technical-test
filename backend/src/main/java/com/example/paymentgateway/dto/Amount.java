@@ -1,5 +1,6 @@
 package com.example.paymentgateway.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
@@ -12,10 +13,13 @@ import java.util.regex.Pattern;
  */
 public class Amount {
 
+    @Schema(description = "Positive decimal carried as a string (SNAP convention), max 2 fraction digits",
+            example = "150000.00")
     @NotNull(message = "amount.value is required")
     @NotBlank(message = "amount.value is required")
     private String value;
 
+    @Schema(description = "ISO-4217 currency code", example = "IDR")
     private String currency = "IDR";
 
     /** Plain positive decimal, max 2 fraction digits, up to 16 integer digits (NUMERIC(18,2)). */

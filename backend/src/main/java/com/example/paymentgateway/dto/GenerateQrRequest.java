@@ -1,5 +1,6 @@
 package com.example.paymentgateway.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -12,18 +13,23 @@ import jakarta.validation.constraints.Size;
  */
 public class GenerateQrRequest {
 
+    @Schema(description = "Merchant-side unique reference for this QR request",
+            example = "INV-20250725-0001")
     @NotBlank(message = "partnerReferenceNo is required")
     @Size(max = 128, message = "partnerReferenceNo must be at most 128 characters")
     private String partnerReferenceNo;
 
+    @Schema(description = "Merchant identifier registered at the acquirer", example = "M123456789")
     @NotBlank(message = "merchantId is required")
     @Size(max = 64, message = "merchantId must be at most 64 characters")
     private String merchantId;
 
     /** Optional merchant-side transaction id. */
+    @Schema(description = "Optional merchant-side transaction id", example = "TRX-0001")
     @Size(max = 64, message = "trxId must be at most 64 characters")
     private String trxId;
 
+    @Schema(description = "Transaction amount (SNAP object: string value + currency)")
     @NotNull(message = "amount is required")
     @Valid
     private Amount amount;
