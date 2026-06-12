@@ -24,7 +24,10 @@ manjo:
     # Shared secret used to simulate SNAP HMAC-SHA256 signature validation.
     client-secret: ${MANJO_CLIENT_SECRET:manjo-super-secret-key}
     # Max clock skew (seconds) allowed between X-TIMESTAMP and server time.
-    timestamp-tolerance-seconds: ${MANJO_TS_TOLERANCE:300}
+    timestamp-tolerance-seconds: ${MANJO_TS_TOLERANCE:60}
+  qr:
+    # How long a generated QR stays payable before it is treated as EXPIRED.
+    expiry-minutes: ${MANJO_QR_EXPIRY_MINUTES:30}
   notification:
     # Outbound Payment Notification target. Defaults to the local demo sink.
     callback-url: ${MANJO_NOTIFICATION_URL:http://localhost:8080/api/v1/qr/notify-sink}

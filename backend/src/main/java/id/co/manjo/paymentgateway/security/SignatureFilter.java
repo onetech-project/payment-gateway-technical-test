@@ -18,6 +18,7 @@ import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Enforces the simulated SNAP HMAC-SHA256 signature on the two write endpoints
@@ -34,6 +35,12 @@ public class SignatureFilter extends OncePerRequestFilter {
     private static final Set<String> PROTECTED_PATHS = Set.of(
             "/api/v1/qr/generate",
             "/api/v1/qr/payment");
+
+    /** Reject request bodies larger than this; the signed JSON payloads are tiny. */
+    private static final int MAX_BODY_BYTES = 64 * 1024;
+
+    /** Seen signature -> epoch-second when it may be evicted (timestamp + tolerance). */
+    private final ConcurrentHashMap<String, Long> seenSignatures = new ConcurrentHashMap<>();
 
     private final SignatureService signatureService;
     private final ManjoProperties properties;
@@ -59,6 +66,10 @@ public class SignatureFilter extends OncePerRequestFilter {
                                     FilterChain filterChain) throws ServletException, IOException {
 
         byte[] body = StreamUtils.copyToByteArray(request.getInputStream());
+        if (body.length > MAX_BODY_BYTES) {
+            reject(response, "Request body too large");
+            return;
+        }
         CachedBodyHttpServletRequest cachedRequest = new CachedBodyHttpServletRequest(request, body);
 
         String timestamp = request.getHeader(HEADER_TIMESTAMP);
@@ -78,8 +89,25 @@ public class SignatureFilter extends OncePerRequestFilter {
             reject(response, "Unauthorized. Invalid Signature");
             return;
         }
+        // Replay guard: a valid signature already binds method+url+body+timestamp, so it is a
+        // unique-per-request token. Refuse to process the same one twice within the freshness window.
+        if (isReplay(signature)) {
+            reject(response, "Duplicate request (replay detected)");
+            return;
+        }
 
         filterChain.doFilter(cachedRequest, response);
+    }
+
+    /**
+     * Records the signature and reports whether it has already been seen. Entries live for the
+     * timestamp-tolerance window — beyond that the stale-timestamp check rejects replays anyway.
+     */
+    private boolean isReplay(String signature) {
+        long nowEpoch = OffsetDateTime.now().toEpochSecond();
+        long evictAt = nowEpoch + properties.getSecurity().getTimestampToleranceSeconds();
+        seenSignatures.values().removeIf(expiry -> expiry < nowEpoch);
+        return seenSignatures.putIfAbsent(signature, evictAt) != null;
     }
 
     private boolean timestampWithinTolerance(String timestamp) {

@@ -4,6 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 import java.math.BigDecimal;
+import java.util.regex.Pattern;
 
 /**
  * SNAP amount object: {@code {"value": "10000.00", "currency": "IDR"}}.
@@ -16,6 +17,9 @@ public class Amount {
     private String value;
 
     private String currency = "IDR";
+
+    /** Plain positive decimal, max 2 fraction digits, up to 16 integer digits (NUMERIC(18,2)). */
+    private static final Pattern MONEY = Pattern.compile("\\d{1,16}(\\.\\d{1,2})?");
 
     public Amount() {
     }
@@ -41,11 +45,23 @@ public class Amount {
         this.currency = currency;
     }
 
-    /** Parses {@link #value} to BigDecimal, or null if it isn't a valid number. */
+    /**
+     * Parses {@link #value} to BigDecimal, or null if it isn't a well-formed money amount.
+     * Rejects whitespace-only, scientific notation ("1E3"), negatives, more than 2 decimals,
+     * and values that would overflow NUMERIC(18,2) — so callers return a clean 400 rather than
+     * letting a DataIntegrityViolation surface as a 500.
+     */
     public BigDecimal toBigDecimal() {
+        if (value == null) {
+            return null;
+        }
+        String trimmed = value.trim();
+        if (!MONEY.matcher(trimmed).matches()) {
+            return null;
+        }
         try {
-            return new BigDecimal(value);
-        } catch (Exception e) {
+            return new BigDecimal(trimmed);
+        } catch (NumberFormatException e) {
             return null;
         }
     }

@@ -2,6 +2,7 @@ package id.co.manjo.paymentgateway.dto;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 import java.time.OffsetDateTime;
 
@@ -11,11 +12,14 @@ import java.time.OffsetDateTime;
 public class PaymentRequest {
 
     @NotBlank(message = "originalReferenceNo is required")
+    @Size(max = 64, message = "originalReferenceNo must be at most 64 characters")
     private String originalReferenceNo;
 
+    @Size(max = 128, message = "originalPartnerReferenceNo must be at most 128 characters")
     private String originalPartnerReferenceNo;
 
     @NotBlank(message = "transactionStatusDesc is required")
+    @Size(max = 64, message = "transactionStatusDesc must be at most 64 characters")
     private String transactionStatusDesc;
 
     /** ISO-8601 with offset, e.g. 2025-09-21T09:25:00+07:00. */

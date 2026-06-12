@@ -1,11 +1,15 @@
 package id.co.manjo.paymentgateway.service;
 
+import id.co.manjo.paymentgateway.dto.PagedTransactions;
 import id.co.manjo.paymentgateway.dto.TransactionView;
 import id.co.manjo.paymentgateway.entity.Transaction;
 import id.co.manjo.paymentgateway.entity.TransactionStatus;
 import id.co.manjo.paymentgateway.exception.TransactionNotFoundException;
 import id.co.manjo.paymentgateway.repository.TransactionRepository;
 import jakarta.persistence.criteria.Predicate;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,11 +40,18 @@ public class TransactionQueryService {
                 .orElseThrow(() -> new TransactionNotFoundException(referenceNo));
     }
 
+    /** Hard server-side ceiling on a single page, regardless of what the caller asks for. */
+    static final int MAX_PAGE_SIZE = 100;
+    static final int DEFAULT_PAGE_SIZE = 50;
+
     @Transactional(readOnly = true)
-    public List<TransactionView> search(TransactionQuery query) {
-        return repository.findAll(toSpecification(query)).stream()
-                .map(TransactionView::from)
-                .toList();
+    public PagedTransactions search(TransactionQuery query, int page, int size) {
+        int safeSize = Math.min(size < 1 ? DEFAULT_PAGE_SIZE : size, MAX_PAGE_SIZE);
+        int safePage = Math.max(page, 0);
+        Pageable pageable = PageRequest.of(safePage, safeSize,
+                Sort.by(Sort.Direction.DESC, "transactionDate"));
+        return PagedTransactions.of(
+                repository.findAll(toSpecification(query), pageable).map(TransactionView::from));
     }
 
     private Specification<Transaction> toSpecification(TransactionQuery q) {
@@ -72,7 +83,8 @@ public class TransactionQueryService {
                 addDateRange(predicates, cb, root.get("paidDate"), q.paidDate());
             }
 
-            cq.orderBy(cb.desc(root.get("transactionDate")));
+            // Ordering is supplied via Pageable's Sort; keep it out of the spec so the
+            // generated count query (used for pagination) stays valid.
             return cb.and(predicates.toArray(new Predicate[0]));
         };
     }

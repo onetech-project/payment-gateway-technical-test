@@ -10,9 +10,13 @@ import java.util.List;
 @ConfigurationProperties(prefix = "manjo")
 public class ManjoProperties {
 
+    /** The in-repo default secret; using it outside dev/test is rejected at startup. */
+    public static final String DEFAULT_CLIENT_SECRET = "manjo-super-secret-key";
+
     private final Security security = new Security();
     private final Notification notification = new Notification();
     private final Cors cors = new Cors();
+    private final Qr qr = new Qr();
 
     public Security getSecurity() {
         return security;
@@ -26,11 +30,15 @@ public class ManjoProperties {
         return cors;
     }
 
+    public Qr getQr() {
+        return qr;
+    }
+
     public static class Security {
         /** Shared secret for the simulated SNAP HMAC-SHA256 signature. */
-        private String clientSecret = "manjo-super-secret-key";
+        private String clientSecret = DEFAULT_CLIENT_SECRET;
         /** Allowed clock skew (seconds) between X-TIMESTAMP and server time. */
-        private long timestampToleranceSeconds = 300;
+        private long timestampToleranceSeconds = 60;
 
         public String getClientSecret() {
             return clientSecret;
@@ -59,6 +67,19 @@ public class ManjoProperties {
 
         public void setCallbackUrl(String callbackUrl) {
             this.callbackUrl = callbackUrl;
+        }
+    }
+
+    public static class Qr {
+        /** How long a generated QR stays payable before it is treated as EXPIRED. */
+        private long expiryMinutes = 30;
+
+        public long getExpiryMinutes() {
+            return expiryMinutes;
+        }
+
+        public void setExpiryMinutes(long expiryMinutes) {
+            this.expiryMinutes = expiryMinutes;
         }
     }
 

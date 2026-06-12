@@ -2,6 +2,7 @@ package id.co.manjo.paymentgateway.exception;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -74,10 +75,23 @@ public class GlobalExceptionHandler {
         return body(HttpStatus.CONFLICT, "4095101", ex.getMessage());
     }
 
+    @ExceptionHandler(ExpiredTransactionException.class)
+    public ResponseEntity<Map<String, String>> handleExpired(ExpiredTransactionException ex) {
+        return body(HttpStatus.CONFLICT, "4095102", "Transaction has expired");
+    }
+
+    /** Two concurrent payment callbacks raced to settle the same transaction; one loses. */
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    public ResponseEntity<Map<String, String>> handleOptimisticLock(OptimisticLockingFailureException ex) {
+        return body(HttpStatus.CONFLICT, "4090001", "Concurrent update, please retry");
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, String>> handleGeneric(Exception ex) {
-        // Log the real cause — these are genuine server faults, not client errors.
-        log.error("Unhandled exception", ex);
+        // Log type + message at ERROR; keep the full stack trace at DEBUG to limit
+        // what lands in centralised logs while still being debuggable on demand.
+        log.error("Unhandled exception: {} - {}", ex.getClass().getSimpleName(), ex.getMessage());
+        log.debug("Unhandled exception stack trace", ex);
         return body(HttpStatus.INTERNAL_SERVER_ERROR, "5000000", "Internal Server Error");
     }
 

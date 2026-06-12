@@ -5,6 +5,7 @@ import id.co.manjo.paymentgateway.dto.PaymentResponse;
 import id.co.manjo.paymentgateway.entity.Transaction;
 import id.co.manjo.paymentgateway.entity.TransactionStatus;
 import id.co.manjo.paymentgateway.exception.AmountMismatchException;
+import id.co.manjo.paymentgateway.exception.ExpiredTransactionException;
 import id.co.manjo.paymentgateway.exception.InvalidTransactionStateException;
 import id.co.manjo.paymentgateway.exception.TransactionNotFoundException;
 import id.co.manjo.paymentgateway.repository.TransactionRepository;
@@ -29,7 +30,10 @@ public class PaymentService {
         this.notificationService = notificationService;
     }
 
-    @Transactional
+    // noRollbackFor: expiring a transaction is itself a state change we must persist; the
+    // ExpiredTransactionException only signals the 409 to the caller, it should not undo the
+    // INITIATED -> EXPIRED transition committed just before it is thrown.
+    @Transactional(noRollbackFor = ExpiredTransactionException.class)
     public PaymentResponse applyPayment(PaymentRequest request) {
         Transaction tx = repository.findByReferenceNumber(request.getOriginalReferenceNo())
                 .orElseThrow(() -> new TransactionNotFoundException(request.getOriginalReferenceNo()));
@@ -50,6 +54,17 @@ public class PaymentService {
             throw new InvalidTransactionStateException(current, newStatus);
         }
 
+        // The QR's payment window has lapsed: lock it into EXPIRED and refuse to settle.
+        // An explicit "Expired" callback is the one outcome we accept here (idempotently).
+        if (isExpired(tx)) {
+            tx.setStatus(TransactionStatus.EXPIRED);
+            repository.save(tx);
+            if (newStatus == TransactionStatus.EXPIRED) {
+                return PaymentResponse.success(request.getTransactionStatusDesc());
+            }
+            throw new ExpiredTransactionException(tx.getReferenceNumber());
+        }
+
         tx.setStatus(newStatus);
         if (newStatus == TransactionStatus.PAID) {
             tx.setPaidDate(request.getPaidTime() != null ? request.getPaidTime() : OffsetDateTime.now());
@@ -62,6 +77,11 @@ public class PaymentService {
         }
 
         return PaymentResponse.success(request.getTransactionStatusDesc());
+    }
+
+    /** A transaction is expired once its payment window (expiresAt) has passed. */
+    private boolean isExpired(Transaction tx) {
+        return tx.getExpiresAt() != null && OffsetDateTime.now().isAfter(tx.getExpiresAt());
     }
 
     /** Rejects a callback whose amount disagrees with the stored transaction amount. */

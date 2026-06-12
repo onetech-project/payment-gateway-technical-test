@@ -1,5 +1,6 @@
 package id.co.manjo.paymentgateway.controller;
 
+import id.co.manjo.paymentgateway.dto.PagedTransactions;
 import id.co.manjo.paymentgateway.dto.TransactionView;
 import id.co.manjo.paymentgateway.service.TransactionQueryService;
 import id.co.manjo.paymentgateway.service.TransactionQueryService.TransactionQuery;
@@ -13,7 +14,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDate;
-import java.util.List;
 
 /**
  * Read endpoints powering the Merchant Status Tracker UI.
@@ -32,18 +32,22 @@ public class TransactionController {
     @GetMapping
     @Operation(summary = "Search transactions",
             description = "Filter by any combination of merchantId, trxId, partnerReferenceNo, "
-                    + "referenceNo, status, transactionDate, paidDate.")
-    public List<TransactionView> search(
+                    + "referenceNo, status, transactionDate, paidDate. Results are paged "
+                    + "(default 50, max 100 per page) and sorted by transactionDate desc.")
+    public PagedTransactions search(
             @RequestParam(required = false) String merchantId,
             @RequestParam(required = false) String trxId,
             @RequestParam(required = false) String partnerReferenceNo,
             @RequestParam(required = false) String referenceNo,
             @RequestParam(required = false) String status,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate transactionDate,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate paidDate) {
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate paidDate,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "50") int size) {
 
         return queryService.search(new TransactionQuery(
-                merchantId, trxId, partnerReferenceNo, referenceNo, status, transactionDate, paidDate));
+                merchantId, trxId, partnerReferenceNo, referenceNo, status, transactionDate, paidDate),
+                page, size);
     }
 
     @GetMapping("/{referenceNo}")

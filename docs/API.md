@@ -97,11 +97,23 @@ returns `{ "responseCode": "2005200", "responseMessage": "Notification Received"
 
 ### `GET /api/v1/qr/transactions`
 Filter by any combination of: `merchantId`, `trxId`, `partnerReferenceNo`, `referenceNo`,
-`status`, `transactionDate` (yyyy-MM-dd), `paidDate` (yyyy-MM-dd). Returns an array of
-transactions (newest first).
+`status`, `transactionDate` (yyyy-MM-dd), `paidDate` (yyyy-MM-dd). Results are **paged**
+(`page` default `0`, `size` default `50`, capped at `100`) and sorted by `transactionDate`
+descending.
 
 ```
-GET /api/v1/qr/transactions?merchantId=EP27842182&status=PAID&transactionDate=2025-07-25
+GET /api/v1/qr/transactions?merchantId=EP27842182&status=PAID&transactionDate=2025-07-25&page=0&size=50
+```
+
+Response envelope:
+```json
+{
+  "content": [ /* transactions, see shape below */ ],
+  "page": 0,
+  "size": 50,
+  "totalElements": 1,
+  "totalPages": 1
+}
 ```
 
 ### `GET /api/v1/qr/transactions/{referenceNo}`
@@ -124,6 +136,7 @@ Each transaction:
   "custRefNo": "CUST-001",
   "rrn": "RRN0001",
   "transactionDate": "2025-07-25T10:27:00Z",
+  "expiresAt": "2025-07-25T10:57:00Z",
   "paidDate": "2025-07-25T10:28:00Z"
 }
 ```

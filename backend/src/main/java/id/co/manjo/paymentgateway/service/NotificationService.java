@@ -11,8 +11,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
+import reactor.util.retry.Retry;
 
 import java.net.URI;
+import java.time.Duration;
 import java.time.OffsetDateTime;
 
 /**
@@ -64,10 +66,13 @@ public class NotificationService {
                     .bodyValue(body)
                     .retrieve()
                     .toBodilessEntity()
+                    // Best-effort delivery with bounded exponential backoff so a brief merchant
+                    // outage doesn't silently drop the notification on the very first failure.
+                    .retryWhen(Retry.backoff(3, Duration.ofSeconds(2)).maxBackoff(Duration.ofSeconds(20)))
                     .subscribe(
                             ok -> log.info("Payment notification sent for {} -> {}",
                                     tx.getReferenceNumber(), url),
-                            err -> log.warn("Payment notification failed for {}: {}",
+                            err -> log.warn("Payment notification failed for {} after retries: {}",
                                     tx.getReferenceNumber(), err.getMessage()));
         } catch (Exception e) {
             log.warn("Unable to build/send payment notification for {}: {}",

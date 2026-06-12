@@ -1,5 +1,6 @@
 package id.co.manjo.paymentgateway.service;
 
+import id.co.manjo.paymentgateway.config.ManjoProperties;
 import id.co.manjo.paymentgateway.dto.GenerateQrRequest;
 import id.co.manjo.paymentgateway.dto.GenerateQrResponse;
 import id.co.manjo.paymentgateway.entity.Transaction;
@@ -24,10 +25,14 @@ public class QrService {
 
     private final TransactionRepository repository;
     private final ReferenceNumberGenerator referenceGenerator;
+    private final ManjoProperties properties;
 
-    public QrService(TransactionRepository repository, ReferenceNumberGenerator referenceGenerator) {
+    public QrService(TransactionRepository repository,
+                     ReferenceNumberGenerator referenceGenerator,
+                     ManjoProperties properties) {
         this.repository = repository;
         this.referenceGenerator = referenceGenerator;
+        this.properties = properties;
     }
 
     @Transactional
@@ -61,7 +66,9 @@ public class QrService {
         tx.setCurrency(currency);
         tx.setStatus(TransactionStatus.INITIATED);
         tx.setQrContent(qrContent);
-        tx.setTransactionDate(OffsetDateTime.now());
+        OffsetDateTime now = OffsetDateTime.now();
+        tx.setTransactionDate(now);
+        tx.setExpiresAt(now.plusMinutes(properties.getQr().getExpiryMinutes()));
 
         try {
             repository.saveAndFlush(tx);

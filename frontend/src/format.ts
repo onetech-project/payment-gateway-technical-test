@@ -12,11 +12,15 @@ export function formatDateTime(iso: string | null): string {
   if (!iso) return '-';
   const d = new Date(iso);
   if (isNaN(d.getTime())) return iso;
+  // Render consistently in Jakarta time with the zone abbreviation, so a settled
+  // payment reads the same regardless of the viewer's device timezone.
   return new Intl.DateTimeFormat('en-GB', {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
+    timeZone: 'Asia/Jakarta',
+    timeZoneName: 'short',
   }).format(d);
 }

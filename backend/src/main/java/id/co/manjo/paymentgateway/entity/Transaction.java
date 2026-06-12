@@ -8,6 +8,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
@@ -66,8 +67,16 @@ public class Transaction {
     @Column(name = "transaction_date", nullable = false)
     private OffsetDateTime transactionDate;
 
+    @Column(name = "expires_at")
+    private OffsetDateTime expiresAt;
+
     @Column(name = "paid_date")
     private OffsetDateTime paidDate;
+
+    /** Optimistic-lock guard so concurrent payment callbacks can't both settle the same tx. */
+    @Version
+    @Column(name = "version", nullable = false)
+    private Long version;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private OffsetDateTime createdAt;
@@ -222,12 +231,28 @@ public class Transaction {
         this.transactionDate = transactionDate;
     }
 
+    public OffsetDateTime getExpiresAt() {
+        return expiresAt;
+    }
+
+    public void setExpiresAt(OffsetDateTime expiresAt) {
+        this.expiresAt = expiresAt;
+    }
+
     public OffsetDateTime getPaidDate() {
         return paidDate;
     }
 
     public void setPaidDate(OffsetDateTime paidDate) {
         this.paidDate = paidDate;
+    }
+
+    public Long getVersion() {
+        return version;
+    }
+
+    public void setVersion(Long version) {
+        this.version = version;
     }
 
     public OffsetDateTime getCreatedAt() {

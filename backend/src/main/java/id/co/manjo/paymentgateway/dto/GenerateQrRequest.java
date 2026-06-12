@@ -3,20 +3,25 @@ package id.co.manjo.paymentgateway.dto;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 /**
  * Request body for {@code POST /api/v1/qr/generate} (Task 1A).
- * Mirrors the SNAP field names from the spec.
+ * Mirrors the SNAP field names from the spec. Max lengths match the DB columns so an
+ * oversized field returns 400 instead of a 500 from the persistence layer.
  */
 public class GenerateQrRequest {
 
     @NotBlank(message = "partnerReferenceNo is required")
+    @Size(max = 128, message = "partnerReferenceNo must be at most 128 characters")
     private String partnerReferenceNo;
 
     @NotBlank(message = "merchantId is required")
+    @Size(max = 64, message = "merchantId must be at most 64 characters")
     private String merchantId;
 
     /** Optional merchant-side transaction id. */
+    @Size(max = 64, message = "trxId must be at most 64 characters")
     private String trxId;
 
     @NotNull(message = "amount is required")

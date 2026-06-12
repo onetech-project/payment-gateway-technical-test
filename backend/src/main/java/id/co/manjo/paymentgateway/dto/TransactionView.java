@@ -24,6 +24,7 @@ public record TransactionView(
         String custRefNo,
         String rrn,
         OffsetDateTime transactionDate,
+        OffsetDateTime expiresAt,
         OffsetDateTime paidDate) {
 
     public static TransactionView from(Transaction t) {
@@ -42,6 +43,7 @@ public record TransactionView(
                 t.getCustRefNo(),
                 t.getRrn(),
                 t.getTransactionDate(),
+                t.getExpiresAt(),
                 t.getPaidDate());
     }
 }
