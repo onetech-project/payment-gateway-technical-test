@@ -1,0 +1,63 @@
+### Payment Gateway Test — request collection (VS Code REST Client / IntelliJ HTTP)
+###
+### The two POST endpoints require a SNAP HMAC-SHA256 signature. Generate fresh
+### X-TIMESTAMP / X-SIGNATURE values with:
+###   node tools/sign.mjs POST /api/v1/qr/generate '<minified-body>'
+### then paste them below. The GET endpoints are unsigned and work as-is.
+
+@baseUrl = http://localhost:8080
+
+### 1A — Generate QR (replace X-TIMESTAMP/X-SIGNATURE from tools/sign.mjs)
+POST {{baseUrl}}/api/v1/qr/generate
+Content-Type: application/json
+X-TIMESTAMP: REPLACE_ME
+X-SIGNATURE: REPLACE_ME
+
+{"partnerReferenceNo":"DIRECT-API-NMS-demo1","merchantId":"EP27842182","amount":{"value":"10000.00","currency":"IDR"}}
+
+### 1A — Generate QR with amount = 0 (expect 400 Bad Request)
+POST {{baseUrl}}/api/v1/qr/generate
+Content-Type: application/json
+X-TIMESTAMP: REPLACE_ME
+X-SIGNATURE: REPLACE_ME
+
+{"partnerReferenceNo":"DIRECT-API-NMS-zero","merchantId":"EP27842182","amount":{"value":"0","currency":"IDR"}}
+
+### 1A — Generate QR with bad signature (expect 401 Unauthorized)
+POST {{baseUrl}}/api/v1/qr/generate
+Content-Type: application/json
+X-TIMESTAMP: 2025-09-21T09:25:00+07:00
+X-SIGNATURE: this-is-not-valid
+
+{"partnerReferenceNo":"DIRECT-API-NMS-bad","merchantId":"EP27842182","amount":{"value":"10000.00","currency":"IDR"}}
+
+### 1B — Payment callback (use the referenceNo returned by Generate)
+POST {{baseUrl}}/api/v1/qr/payment
+Content-Type: application/json
+X-TIMESTAMP: REPLACE_ME
+X-SIGNATURE: REPLACE_ME
+
+{"originalReferenceNo":"A0000000578","originalPartnerReferenceNo":"DIRECT-API-NMS-demo1","transactionStatusDesc":"Success","paidTime":"2025-09-21T09:25:00+07:00","amount":{"value":"10000.00","currency":"IDR"}}
+
+### 1B — Payment callback for unknown reference (expect 404 Transaction Not Found)
+POST {{baseUrl}}/api/v1/qr/payment
+Content-Type: application/json
+X-TIMESTAMP: REPLACE_ME
+X-SIGNATURE: REPLACE_ME
+
+{"originalReferenceNo":"A9999999999","transactionStatusDesc":"Success","paidTime":"2025-09-21T09:25:00+07:00","amount":{"value":"10000.00","currency":"IDR"}}
+
+### Query — all transactions (powers the Merchant Status Tracker)
+GET {{baseUrl}}/api/v1/qr/transactions
+
+### Query — filter by status
+GET {{baseUrl}}/api/v1/qr/transactions?status=PAID
+
+### Query — filter by merchant + date
+GET {{baseUrl}}/api/v1/qr/transactions?merchantId=EP27842182&transactionDate=2025-07-25
+
+### Query — single transaction by referenceNo
+GET {{baseUrl}}/api/v1/qr/transactions/A0000000571
+
+### Query — unknown referenceNo (expect 404 Transaksi Tidak Ditemukan)
+GET {{baseUrl}}/api/v1/qr/transactions/A0000000000

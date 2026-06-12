@@ -1,5 +1,5 @@
 /**
- * Typed client for the Manjo Payment Gateway backend.
+ * Typed client for the Payment Gateway Test backend.
  * Read endpoints (the Merchant Status Tracker) are unsigned; the write endpoints
  * require a SNAP signature and are exercised from the backend/Postman, not the UI.
  */

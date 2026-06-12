@@ -1,4 +1,4 @@
-/** Manjo brand palette + shared design tokens (derived from the slide deck). */
+/** Brand palette + shared design tokens. */
 export const colors = {
   brandNavy: '#0B3D6B',
   brandNavyDark: '#07294A',

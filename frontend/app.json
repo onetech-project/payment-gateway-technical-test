@@ -1,10 +1,10 @@
 {
   "expo": {
-    "name": "Manjo Merchant Tracker",
-    "slug": "manjo-merchant-tracker",
+    "name": "Merchant Status Tracker",
+    "slug": "merchant-status-tracker",
     "version": "1.0.0",
     "orientation": "portrait",
-    "scheme": "manjotracker",
+    "scheme": "merchanttracker",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "splash": {

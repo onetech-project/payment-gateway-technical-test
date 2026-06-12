@@ -11,11 +11,11 @@
         <relativePath/>
     </parent>
 
-    <groupId>id.co.manjo</groupId>
+    <groupId>com.example</groupId>
     <artifactId>payment-gateway</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>manjo-payment-gateway</name>
-    <description>Manjo Payment Gateway - QRIS SNAP-style technical test</description>
+    <name>payment-gateway-test</name>
+    <description>Payment Gateway Test - QRIS SNAP-style technical test</description>
 
     <properties>
         <java.version>21</java.version>

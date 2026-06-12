@@ -1,10 +1,10 @@
 spring:
   application:
-    name: manjo-payment-gateway
+    name: payment-gateway-test
   datasource:
-    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:manjo_pg}
-    username: ${DB_USER:manjo}
-    password: ${DB_PASSWORD:manjo}
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:payment_gateway}
+    username: ${DB_USER:app}
+    password: ${DB_PASSWORD:app}
   jpa:
     hibernate:
       ddl-auto: validate
@@ -18,23 +18,23 @@ spring:
 server:
   port: 8080
 
-# Manjo payment-gateway specific settings
-manjo:
+# Payment-gateway specific settings
+app:
   security:
     # Shared secret used to simulate SNAP HMAC-SHA256 signature validation.
-    client-secret: ${MANJO_CLIENT_SECRET:manjo-super-secret-key}
+    client-secret: ${APP_CLIENT_SECRET:test-super-secret-key}
     # Max clock skew (seconds) allowed between X-TIMESTAMP and server time.
-    timestamp-tolerance-seconds: ${MANJO_TS_TOLERANCE:60}
+    timestamp-tolerance-seconds: ${APP_TS_TOLERANCE:60}
   qr:
     # How long a generated QR stays payable before it is treated as EXPIRED.
-    expiry-minutes: ${MANJO_QR_EXPIRY_MINUTES:30}
+    expiry-minutes: ${APP_QR_EXPIRY_MINUTES:30}
   notification:
     # Outbound Payment Notification target. Defaults to the local demo sink.
-    callback-url: ${MANJO_NOTIFICATION_URL:http://localhost:8080/api/v1/qr/notify-sink}
+    callback-url: ${APP_NOTIFICATION_URL:http://localhost:8080/api/v1/qr/notify-sink}
   cors:
     # Browser origins allowed to call the API (Expo Web/Metro dev servers by default).
     # Comma-separated; matched as patterns. Tighten for production.
-    allowed-origins: ${MANJO_CORS_ORIGINS:http://localhost:8081,http://localhost:19006,http://localhost:19000,http://localhost:3000}
+    allowed-origins: ${APP_CORS_ORIGINS:http://localhost:8081,http://localhost:19006,http://localhost:19000,http://localhost:3000}
 
 springdoc:
   swagger-ui:
@@ -42,4 +42,4 @@ springdoc:
 
 logging:
   level:
-    id.co.manjo: INFO
+    com.example.paymentgateway: INFO

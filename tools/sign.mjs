@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Computes the simulated SNAP HMAC-SHA256 signature for a Manjo Payment Gateway request
+ * Computes the simulated SNAP HMAC-SHA256 signature for a Payment Gateway Test request
  * and prints a ready-to-run curl command.
  *
  * Recipe (must match SignatureService.java):
@@ -18,8 +18,8 @@
 import crypto from 'node:crypto';
 
 const [, , method = 'POST', relativeUrl = '/api/v1/qr/generate', rawBody = '{}'] = process.argv;
-const secret = process.argv[6] || process.env.MANJO_CLIENT_SECRET || 'manjo-super-secret-key';
-const baseUrl = process.argv[7] || process.env.MANJO_BASE_URL || 'http://localhost:8080';
+const secret = process.argv[6] || process.env.APP_CLIENT_SECRET || 'test-super-secret-key';
+const baseUrl = process.argv[7] || process.env.APP_BASE_URL || 'http://localhost:8080';
 
 // Canonicalise (minify) the JSON body so whitespace doesn't change the hash.
 let minified;

@@ -1,6 +1,6 @@
-# Manjo Payment Gateway — QRIS Technical Test
+# Payment Gateway Test — QRIS
 
-Implementation of the PT Manjo Teknologi Indonesia full-stack test: a **BI-SNAP-style
+Implementation of the Payment Gateway Test (full-stack assignment): a **BI-SNAP-style
 QRIS payment flow** with a Spring Boot backend, PostgreSQL, and a single Expo codebase
 serving the **Merchant Status Tracker** on Web, iOS, and Android.
 
@@ -26,9 +26,9 @@ serving the **Merchant Status Tracker** on Web, iOS, and Android.
 
 ```
 .devcontainer/      # Docker Compose dev environment (db + app)
-backend/            # Spring Boot service (see backend/src/main/java/id/co/manjo/paymentgateway)
+backend/            # Spring Boot service (see backend/src/main/java/com/example/paymentgateway)
 frontend/           # Expo app (app/ = expo-router screens, src/ = api/components/hooks/theme)
-docs/manjo.http     # Ready-to-run request collection
+docs/api.http     # Ready-to-run request collection
 tools/sign.mjs      # SNAP signature generator (prints a ready curl command)
 ```
 
@@ -67,8 +67,8 @@ The frontend reads `EXPO_PUBLIC_API_BASE_URL` (default `http://localhost:8080`).
 physical device, copy `.env.example` to `.env` and set your machine's LAN IP.
 
 **CORS:** the API allows the Expo Web/Metro dev origins by default. If your web app runs on
-a different origin, set `MANJO_CORS_ORIGINS` (comma-separated) on the backend — e.g.
-`MANJO_CORS_ORIGINS=http://localhost:8081,http://localhost:19006`.
+a different origin, set `APP_CORS_ORIGINS` (comma-separated) on the backend — e.g.
+`APP_CORS_ORIGINS=http://localhost:8081,http://localhost:19006`.
 
 ## Signature recipe (simulated SNAP)
 
@@ -76,7 +76,7 @@ Both write endpoints require `X-TIMESTAMP` and `X-SIGNATURE` headers:
 
 ```
 stringToSign = METHOD + ":" + relativeUrl + ":" + lowerHex(SHA-256(minify(body))) + ":" + X-TIMESTAMP
-X-SIGNATURE  = base64( HMAC-SHA256(stringToSign, clientSecret) )      # default secret: manjo-super-secret-key
+X-SIGNATURE  = base64( HMAC-SHA256(stringToSign, clientSecret) )      # default secret: test-super-secret-key
 ```
 
 Generate a valid request (prints a ready-to-run curl):
@@ -86,7 +86,7 @@ node tools/sign.mjs POST /api/v1/qr/generate \
   '{"partnerReferenceNo":"DIRECT-API-NMS-demo1","merchantId":"EP27842182","amount":{"value":"10000.00","currency":"IDR"}}'
 ```
 
-Read endpoints (`GET /api/v1/qr/transactions...`) are unsigned. See [docs/manjo.http](docs/manjo.http)
+Read endpoints (`GET /api/v1/qr/transactions...`) are unsigned. See [docs/api.http](docs/api.http)
 for the full collection.
 
 ## Tests

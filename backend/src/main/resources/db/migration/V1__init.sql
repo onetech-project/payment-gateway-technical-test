@@ -1,4 +1,4 @@
--- Core transactions table for the Manjo QRIS payment gateway.
+-- Core transactions table for the QRIS payment gateway.
 -- Required fields per spec: merchant_id, amount, trx_id, partner_reference_number,
 -- reference_number, status, transaction_date, paid_date.
 -- Extra (nullable) columns mirror the Web "Merchant Status Tracker" table screenshot.

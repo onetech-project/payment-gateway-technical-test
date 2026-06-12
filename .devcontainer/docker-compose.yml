@@ -3,15 +3,15 @@ services:
     image: postgres:16
     restart: unless-stopped
     environment:
-      POSTGRES_DB: manjo_pg
-      POSTGRES_USER: manjo
-      POSTGRES_PASSWORD: manjo
+      POSTGRES_DB: payment_gateway
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
     volumes:
       - pgdata:/var/lib/postgresql/data
     ports:
       - "5432:5432"
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U manjo -d manjo_pg"]
+      test: ["CMD-SHELL", "pg_isready -U app -d payment_gateway"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -24,9 +24,9 @@ services:
     environment:
       DB_HOST: db
       DB_PORT: "5432"
-      DB_NAME: manjo_pg
-      DB_USER: manjo
-      DB_PASSWORD: manjo
+      DB_NAME: payment_gateway
+      DB_USER: app
+      DB_PASSWORD: app
     depends_on:
       db:
         condition: service_healthy

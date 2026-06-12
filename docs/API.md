@@ -1,4 +1,4 @@
-# Manjo Payment Gateway — API Reference
+# Payment Gateway Test — API Reference
 
 Base URL: `http://localhost:8080`. Interactive docs: `/swagger-ui/index.html`.
 
@@ -28,7 +28,7 @@ and returns a dummy QRIS payload.
   "responseMessage": "Successful",
   "referenceNo": "A0000000578",
   "partnerReferenceNo": "DIRECT-API-NMS-whhq7gvx58",
-  "qrContent": "00020101021226620015ID.CO.MANJO.WWW0118EP27842182...6304MNJO"
+  "qrContent": "00020101021226620015COM.EXAMPLE.WWW0118EP27842182...6304TEST"
 }
 ```
 
@@ -76,7 +76,7 @@ transition (`4095101`).
 ## Payment Notification (outbound, 3rd API)
 
 On settlement the gateway POSTs a **signed** notification to the configured merchant URL
-(`manjo.notification.callback-url`, default = the demo sink). Payload:
+(`app.notification.callback-url`, default = the demo sink). Payload:
 
 ```json
 {
@@ -132,7 +132,7 @@ Each transaction:
   "status": "PAID",
   "mpan": "9360085801751859910",
   "cpan": null,
-  "issuer": "BANK MANJO",
+  "issuer": "BANK TEST",
   "custRefNo": "CUST-001",
   "rrn": "RRN0001",
   "transactionDate": "2025-07-25T10:27:00Z",

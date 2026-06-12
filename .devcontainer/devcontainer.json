@@ -1,5 +1,5 @@
 {
-  "name": "Manjo Payment Gateway",
+  "name": "Payment Gateway Test",
   "dockerComposeFile": "docker-compose.yml",
   "service": "app",
   "workspaceFolder": "/workspaces/technical-test",
@@ -19,9 +19,9 @@
   "remoteEnv": {
     "DB_HOST": "db",
     "DB_PORT": "5432",
-    "DB_NAME": "manjo_pg",
-    "DB_USER": "manjo",
-    "DB_PASSWORD": "manjo"
+    "DB_NAME": "payment_gateway",
+    "DB_USER": "app",
+    "DB_PASSWORD": "app"
   },
   "customizations": {
     "vscode": {
