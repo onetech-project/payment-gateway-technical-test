@@ -1,5 +1,6 @@
 package com.example.paymentgateway.controller;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.example.paymentgateway.dto.DemoSignRequest;
 import com.example.paymentgateway.dto.DemoSignResponse;
@@ -49,7 +50,7 @@ public class DemoSignController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Signed"),
             @ApiResponse(responseCode = "400", description = "Missing method/relativeUrl/body")})
-    public DemoSignResponse sign(@Valid @RequestBody DemoSignRequest request) throws Exception {
+    public DemoSignResponse sign(@Valid @RequestBody DemoSignRequest request) throws JsonProcessingException {
         String canonicalBody = objectMapper.writeValueAsString(request.getBody());
         String timestamp = OffsetDateTime.now().toString();
         String signature = signatureService.sign(
