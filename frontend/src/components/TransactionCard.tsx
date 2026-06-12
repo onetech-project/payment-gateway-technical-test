@@ -11,21 +11,25 @@ export function TransactionCard({ tx }: { tx: TransactionView }) {
   const { fg, bg } = statusStyle(tx.status);
   return (
     <Link href={`/${tx.referenceNo}`} asChild>
-      <Pressable style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
-        <View style={[styles.tile, { backgroundColor: bg }]}>
-          <Text style={[styles.tileText, { color: fg }]}>
-            {(merchant ?? '?').slice(0, 1).toUpperCase()}
-          </Text>
-        </View>
-        <View style={styles.left}>
-          <Text style={styles.merchant} numberOfLines={1}>{merchant ?? '-'}</Text>
-          <Text style={styles.sub} numberOfLines={1}>{tx.referenceNo}</Text>
-          <Text style={styles.amount}>{formatAmount(tx.amount, tx.currency)}</Text>
-        </View>
-        <View style={styles.right}>
-          <StatusPill status={tx.status} />
-          <Text style={styles.date}>{formatDateTime(tx.transactionDate)}</Text>
-        </View>
+      <Pressable>
+        {({ pressed }) => (
+          <View style={[styles.card, pressed && styles.pressed]}>
+            <View style={[styles.tile, { backgroundColor: bg }]}>
+              <Text style={[styles.tileText, { color: fg }]}>
+                {(merchant ?? '?').slice(0, 1).toUpperCase()}
+              </Text>
+            </View>
+            <View style={styles.left}>
+              <Text style={styles.merchant} numberOfLines={1}>{merchant ?? '-'}</Text>
+              <Text style={styles.sub} numberOfLines={1}>{tx.referenceNo}</Text>
+              <Text style={styles.amount}>{formatAmount(tx.amount, tx.currency)}</Text>
+            </View>
+            <View style={styles.right}>
+              <StatusPill status={tx.status} />
+              <Text style={styles.date}>{formatDateTime(tx.transactionDate)}</Text>
+            </View>
+          </View>
+        )}
       </Pressable>
     </Link>
   );

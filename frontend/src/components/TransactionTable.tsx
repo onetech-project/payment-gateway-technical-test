@@ -26,30 +26,34 @@ export function TransactionTable({ rows }: { rows: TransactionView[] }) {
 
           {rows.map((tx, idx) => (
             <Link key={tx.referenceNo} href={`/${tx.referenceNo}`} asChild>
-              <Pressable style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}>
-                <Text style={[styles.cell, styles.colNo, styles.body]}>{idx + 1}</Text>
-                <Text style={[styles.cell, styles.colDate, styles.body]}>
-                  {formatDateTime(tx.transactionDate)}
-                </Text>
-                <View style={[styles.cell, styles.colMerchant]}>
-                  <Text style={styles.merchantName} numberOfLines={1}>
-                    {tx.merchantName ?? tx.merchantId}
-                  </Text>
-                  <Text style={styles.merchantRef} numberOfLines={1}>{tx.referenceNo}</Text>
-                </View>
-                <Text style={[styles.cell, styles.colPartner, styles.body]} numberOfLines={1}>
-                  {tx.partnerReferenceNo ?? '-'}
-                </Text>
-                <Text style={[styles.cell, styles.colAmount, styles.amount]}>
-                  {formatAmount(tx.amount, tx.currency)}
-                </Text>
-                <Text style={[styles.cell, styles.colMpan, styles.body]} numberOfLines={1}>
-                  {tx.mpan ?? '-'}
-                </Text>
-                <View style={[styles.cell, styles.colStatus]}>
-                  <StatusPill status={tx.status} />
-                </View>
-                <Text style={[styles.cell, styles.colAction, styles.link]}>View</Text>
+              <Pressable>
+                {({ pressed }) => (
+                  <View style={[styles.row, pressed && styles.rowPressed]}>
+                    <Text style={[styles.cell, styles.colNo, styles.body]}>{idx + 1}</Text>
+                    <Text style={[styles.cell, styles.colDate, styles.body]}>
+                      {formatDateTime(tx.transactionDate)}
+                    </Text>
+                    <View style={[styles.cell, styles.colMerchant]}>
+                      <Text style={styles.merchantName} numberOfLines={1}>
+                        {tx.merchantName ?? tx.merchantId}
+                      </Text>
+                      <Text style={styles.merchantRef} numberOfLines={1}>{tx.referenceNo}</Text>
+                    </View>
+                    <Text style={[styles.cell, styles.colPartner, styles.body]} numberOfLines={1}>
+                      {tx.partnerReferenceNo ?? '-'}
+                    </Text>
+                    <Text style={[styles.cell, styles.colAmount, styles.amount]}>
+                      {formatAmount(tx.amount, tx.currency)}
+                    </Text>
+                    <Text style={[styles.cell, styles.colMpan, styles.body]} numberOfLines={1}>
+                      {tx.mpan ?? '-'}
+                    </Text>
+                    <View style={[styles.cell, styles.colStatus]}>
+                      <StatusPill status={tx.status} />
+                    </View>
+                    <Text style={[styles.cell, styles.colAction, styles.link]}>View</Text>
+                  </View>
+                )}
               </Pressable>
             </Link>
           ))}

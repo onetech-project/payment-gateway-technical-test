@@ -7,9 +7,11 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
+  StyleProp,
   Text,
   TextInput,
   View,
+  ViewStyle,
 } from 'react-native';
 import { searchTransactions, TransactionFilters, TransactionView } from '@/api/client';
 import { TransactionCard } from '@/components/TransactionCard';
@@ -78,7 +80,7 @@ function FilterPanel({
   return (
     <View style={styles.panel}>
       <View style={[styles.topRow, isWide && styles.topRowWide]}>
-        <View style={styles.refField}>
+        <View style={isWide ? styles.refField : undefined}>
           <Field
             label="Reference No"
             value={form.referenceNo}
@@ -110,24 +112,27 @@ function FilterPanel({
 
       {expanded ? (
         <View style={[styles.fieldGrid, isWide && styles.fieldGridWide]}>
-          <Field label="Merchant ID" value={form.merchantId} onChange={(v) => setField('merchantId', v)} />
-          <Field label="Trx ID" value={form.trxId} onChange={(v) => setField('trxId', v)} />
+          <Field label="Merchant ID" value={form.merchantId} onChange={(v) => setField('merchantId', v)} style={isWide ? styles.gridItem : undefined} />
+          <Field label="Trx ID" value={form.trxId} onChange={(v) => setField('trxId', v)} style={isWide ? styles.gridItem : undefined} />
           <Field
             label="Partner Reference No"
             value={form.partnerReferenceNo}
             onChange={(v) => setField('partnerReferenceNo', v)}
+            style={isWide ? styles.gridItem : undefined}
           />
           <Field
             label="Transaction Date (YYYY-MM-DD)"
             value={form.transactionDate}
             onChange={(v) => setField('transactionDate', v)}
             placeholder="2025-07-25"
+            style={isWide ? styles.gridItem : undefined}
           />
           <Field
             label="Paid Date (YYYY-MM-DD)"
             value={form.paidDate}
             onChange={(v) => setField('paidDate', v)}
             placeholder="2025-07-25"
+            style={isWide ? styles.gridItem : undefined}
           />
         </View>
       ) : null}
@@ -156,14 +161,16 @@ function Field({
   value,
   onChange,
   placeholder,
+  style,
 }: {
   label: string;
   value?: string;
   onChange: (v: string) => void;
   placeholder?: string;
+  style?: StyleProp<ViewStyle>;
 }) {
   return (
-    <View style={styles.field}>
+    <View style={[styles.field, style]}>
       <Text style={styles.fieldLabel}>{label.toUpperCase()}</Text>
       <TextInput
         value={value ?? ''}
@@ -260,7 +267,8 @@ const styles = StyleSheet.create({
     borderTopColor: colors.border,
   },
   fieldGridWide: { flexDirection: 'row', flexWrap: 'wrap' },
-  field: { flexGrow: 1, flexBasis: 220, marginBottom: spacing.sm },
+  field: { marginBottom: spacing.sm },
+  gridItem: { flexGrow: 1, flexBasis: 220 },
   fieldLabel: {
     fontSize: 11,
     fontFamily: font.bold,
