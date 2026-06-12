@@ -20,12 +20,6 @@ export const colors = {
   failedBg: '#FEE2E2',
   expired: '#6B7280',
   expiredBg: '#F4F4F8',
-
-  // Legacy aliases so consumers compile until they are restyled (removed in Task 10)
-  brandNavy: '#4F46E5',
-  brandNavyDark: '#4338CA',
-  brandGreen: '#4F46E5',
-  brandBlue: '#4F46E5',
 } as const;
 
 /** Accent gradient, left → right (buttons, active chips). */
