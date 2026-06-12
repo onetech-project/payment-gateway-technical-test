@@ -1,4 +1,5 @@
 import { useQuery, UseQueryResult } from '@tanstack/react-query';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useState } from 'react';
 import {
   ActivityIndicator,
@@ -14,7 +15,7 @@ import { searchTransactions, TransactionFilters, TransactionView } from '@/api/c
 import { TransactionCard } from '@/components/TransactionCard';
 import { TransactionTable } from '@/components/TransactionTable';
 import { useResponsive } from '@/hooks/useResponsive';
-import { colors, radius, spacing } from '@/theme';
+import { colors, font, gradient, radius, shadow, spacing } from '@/theme';
 
 const STATUS_OPTIONS = ['', 'INITIATED', 'PAID', 'FAILED', 'EXPIRED'];
 
@@ -72,37 +73,26 @@ function FilterPanel({
   onReset: () => void;
   isWide: boolean;
 }) {
+  const [expanded, setExpanded] = useState(false);
+
   return (
     <View style={styles.panel}>
-      <Text style={styles.panelTitle}>Filter</Text>
-      <View style={[styles.fieldGrid, isWide && styles.fieldGridWide]}>
-        <Field label="Merchant ID" value={form.merchantId} onChange={(v) => setField('merchantId', v)} />
-        <Field label="Trx ID" value={form.trxId} onChange={(v) => setField('trxId', v)} />
-        <Field
-          label="Partner Reference No"
-          value={form.partnerReferenceNo}
-          onChange={(v) => setField('partnerReferenceNo', v)}
-        />
-        <Field
-          label="Reference No"
-          value={form.referenceNo}
-          onChange={(v) => setField('referenceNo', v)}
-        />
-        <Field
-          label="Transaction Date (YYYY-MM-DD)"
-          value={form.transactionDate}
-          onChange={(v) => setField('transactionDate', v)}
-          placeholder="2025-07-25"
-        />
-        <Field
-          label="Paid Date (YYYY-MM-DD)"
-          value={form.paidDate}
-          onChange={(v) => setField('paidDate', v)}
-          placeholder="2025-07-25"
-        />
+      <View style={[styles.topRow, isWide && styles.topRowWide]}>
+        <View style={styles.refField}>
+          <Field
+            label="Reference No"
+            value={form.referenceNo}
+            onChange={(v) => setField('referenceNo', v)}
+            placeholder="QR2025072500001"
+          />
+        </View>
+        <Pressable onPress={() => setExpanded((e) => !e)} style={styles.moreToggle}>
+          <Text style={styles.moreToggleText}>
+            {expanded ? 'Less filters ▴' : 'More filters ▾'}
+          </Text>
+        </Pressable>
       </View>
 
-      <Text style={styles.fieldLabel}>Status</Text>
       <View style={styles.statusRow}>
         {STATUS_OPTIONS.map((s) => {
           const active = (form.status ?? '') === s;
@@ -118,11 +108,42 @@ function FilterPanel({
         })}
       </View>
 
+      {expanded ? (
+        <View style={[styles.fieldGrid, isWide && styles.fieldGridWide]}>
+          <Field label="Merchant ID" value={form.merchantId} onChange={(v) => setField('merchantId', v)} />
+          <Field label="Trx ID" value={form.trxId} onChange={(v) => setField('trxId', v)} />
+          <Field
+            label="Partner Reference No"
+            value={form.partnerReferenceNo}
+            onChange={(v) => setField('partnerReferenceNo', v)}
+          />
+          <Field
+            label="Transaction Date (YYYY-MM-DD)"
+            value={form.transactionDate}
+            onChange={(v) => setField('transactionDate', v)}
+            placeholder="2025-07-25"
+          />
+          <Field
+            label="Paid Date (YYYY-MM-DD)"
+            value={form.paidDate}
+            onChange={(v) => setField('paidDate', v)}
+            placeholder="2025-07-25"
+          />
+        </View>
+      ) : null}
+
       <View style={styles.actions}>
-        <Pressable onPress={onSearch} style={[styles.button, styles.primary]}>
-          <Text style={styles.primaryText}>Search</Text>
+        <Pressable onPress={onSearch}>
+          <LinearGradient
+            colors={gradient}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 0 }}
+            style={styles.primary}
+          >
+            <Text style={styles.primaryText}>Search</Text>
+          </LinearGradient>
         </Pressable>
-        <Pressable onPress={onReset} style={[styles.button, styles.secondary]}>
+        <Pressable onPress={onReset} style={styles.secondary}>
           <Text style={styles.secondaryText}>Reset</Text>
         </Pressable>
       </View>
@@ -143,12 +164,12 @@ function Field({
 }) {
   return (
     <View style={styles.field}>
-      <Text style={styles.fieldLabel}>{label}</Text>
+      <Text style={styles.fieldLabel}>{label.toUpperCase()}</Text>
       <TextInput
         value={value ?? ''}
         onChangeText={onChange}
         placeholder={placeholder}
-        placeholderTextColor={colors.textMuted}
+        placeholderTextColor={colors.textFaint}
         autoCapitalize="none"
         style={styles.input}
       />
@@ -166,7 +187,7 @@ function Results({
   if (query.isLoading) {
     return (
       <View style={styles.stateBox}>
-        <ActivityIndicator size="large" color={colors.brandNavy} />
+        <ActivityIndicator size="large" color={colors.accent} />
         <Text style={styles.stateText}>Loading transactions…</Text>
       </View>
     );
@@ -177,8 +198,15 @@ function Results({
       <View style={styles.stateBox}>
         <Text style={styles.errorTitle}>Something went wrong</Text>
         <Text style={styles.stateText}>{(query.error as Error)?.message ?? 'Unknown error'}</Text>
-        <Pressable onPress={() => query.refetch()} style={[styles.button, styles.primary, styles.retry]}>
-          <Text style={styles.primaryText}>Retry</Text>
+        <Pressable onPress={() => query.refetch()}>
+          <LinearGradient
+            colors={gradient}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 0 }}
+            style={[styles.primary, styles.retry]}
+          >
+            <Text style={styles.primaryText}>Retry</Text>
+          </LinearGradient>
         </Pressable>
       </View>
     );
@@ -214,60 +242,68 @@ const styles = StyleSheet.create({
   panel: {
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
     padding: spacing.lg,
     marginBottom: spacing.lg,
+    ...shadow.card,
   },
-  panelTitle: {
-    fontSize: 16,
-    fontWeight: '800',
-    color: colors.brandNavy,
-    marginBottom: spacing.md,
+  topRow: { gap: spacing.md, marginBottom: spacing.md },
+  topRowWide: { flexDirection: 'row', alignItems: 'flex-end' },
+  refField: { flexGrow: 1, flexBasis: 260 },
+  moreToggle: { paddingVertical: spacing.sm, paddingHorizontal: spacing.xs },
+  moreToggleText: { fontSize: 13, fontFamily: font.bold, color: colors.accent },
+
+  fieldGrid: {
+    gap: spacing.md,
+    marginTop: spacing.md,
+    paddingTop: spacing.md,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
   },
-  fieldGrid: { gap: spacing.md },
   fieldGridWide: { flexDirection: 'row', flexWrap: 'wrap' },
   field: { flexGrow: 1, flexBasis: 220, marginBottom: spacing.sm },
   fieldLabel: {
-    fontSize: 12,
-    fontWeight: '700',
+    fontSize: 11,
+    fontFamily: font.bold,
     color: colors.textMuted,
+    letterSpacing: 0.6,
     marginBottom: spacing.xs,
   },
   input: {
-    borderWidth: 1,
-    borderColor: colors.border,
     borderRadius: radius.sm,
     paddingHorizontal: spacing.md,
     paddingVertical: Platform.OS === 'web' ? spacing.sm : spacing.md,
     fontSize: 14,
+    fontFamily: font.regular,
     color: colors.text,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.inputFill,
   },
-  statusRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.xs },
+  statusRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   chip: {
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.xs,
     borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.bg,
+    backgroundColor: colors.inputFill,
   },
-  chipActive: { backgroundColor: colors.brandNavy, borderColor: colors.brandNavy },
-  chipText: { fontSize: 12, fontWeight: '700', color: colors.textMuted },
+  chipActive: { backgroundColor: colors.accent },
+  chipText: { fontSize: 12, fontFamily: font.bold, color: colors.textMuted },
   chipTextActive: { color: '#FFFFFF' },
 
-  actions: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.lg },
-  button: {
+  actions: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.lg },
+  primary: {
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.md,
     borderRadius: radius.sm,
     alignItems: 'center',
   },
-  primary: { backgroundColor: colors.brandGreen },
-  primaryText: { color: '#FFFFFF', fontWeight: '800' },
-  secondary: { backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border },
-  secondaryText: { color: colors.textMuted, fontWeight: '700' },
+  primaryText: { color: '#FFFFFF', fontFamily: font.extrabold },
+  secondary: {
+    paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.md,
+    borderRadius: radius.sm,
+    alignItems: 'center',
+    backgroundColor: colors.inputFill,
+  },
+  secondaryText: { color: colors.textMuted, fontFamily: font.bold },
   retry: { marginTop: spacing.md },
 
   resultsHeader: {
@@ -276,8 +312,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: spacing.md,
   },
-  resultsTitle: { fontSize: 16, fontWeight: '800', color: colors.text },
-  resultsCount: { fontSize: 13, color: colors.textMuted, fontWeight: '600' },
+  resultsTitle: { fontSize: 16, fontFamily: font.extrabold, color: colors.text },
+  resultsCount: { fontSize: 13, color: colors.textMuted, fontFamily: font.semibold },
 
   stateBox: {
     alignItems: 'center',
@@ -285,11 +321,10 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xxl,
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
     gap: spacing.sm,
+    ...shadow.card,
   },
-  stateText: { fontSize: 14, color: colors.textMuted, textAlign: 'center' },
-  errorTitle: { fontSize: 16, fontWeight: '800', color: colors.failed },
-  emptyTitle: { fontSize: 16, fontWeight: '800', color: colors.brandNavy },
+  stateText: { fontSize: 14, color: colors.textMuted, textAlign: 'center', fontFamily: font.regular },
+  errorTitle: { fontSize: 16, fontFamily: font.extrabold, color: colors.failed },
+  emptyTitle: { fontSize: 16, fontFamily: font.extrabold, color: colors.accent },
 });
