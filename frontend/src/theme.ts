@@ -52,7 +52,7 @@ export const radius = {
 /** Soft indigo elevation used instead of borders on cards. */
 export const shadow = {
   card: {
-    shadowColor: '#4F46E5',
+    shadowColor: colors.accent,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.1,
     shadowRadius: 16,

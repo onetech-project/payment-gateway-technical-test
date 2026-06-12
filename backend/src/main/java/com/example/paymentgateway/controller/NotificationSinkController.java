@@ -2,6 +2,8 @@ package com.example.paymentgateway.controller;
 
 import com.example.paymentgateway.dto.PaymentNotification;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,6 +27,9 @@ public class NotificationSinkController {
 
     @PostMapping("/notify-sink")
     @Operation(summary = "Receive a Payment Notification (demo sink)")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200",
+                    description = "Notification received — responseCode 2005200")})
     public Map<String, String> receive(@RequestBody PaymentNotification notification) {
         log.info("[NOTIFY-SINK] received notification: referenceNo={}, status={}, amount={} {}",
                 notification.originalReferenceNo(),
