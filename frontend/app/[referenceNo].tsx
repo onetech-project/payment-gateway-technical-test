@@ -4,7 +4,7 @@ import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-nat
 import { ApiError, getTransaction } from '@/api/client';
 import { StatusPill } from '@/components/StatusPill';
 import { formatAmount, formatDateTime } from '@/format';
-import { colors, radius, spacing } from '@/theme';
+import { colors, font, radius, shadow, spacing } from '@/theme';
 
 export default function TransactionDetailScreen() {
   const { referenceNo } = useLocalSearchParams<{ referenceNo: string }>();
@@ -18,7 +18,7 @@ export default function TransactionDetailScreen() {
   if (query.isLoading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color={colors.brandNavy} />
+        <ActivityIndicator size="large" color={colors.accent} />
         <Text style={styles.muted}>Loading…</Text>
       </View>
     );
@@ -82,22 +82,27 @@ function Row({ label, value }: { label: string; value: string | null }) {
 const styles = StyleSheet.create({
   container: { padding: spacing.lg, alignItems: 'center' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xl, gap: spacing.sm },
-  muted: { color: colors.textMuted, fontSize: 14, textAlign: 'center' },
-  errorTitle: { fontSize: 18, fontWeight: '800', color: colors.failed },
+  muted: { color: colors.textMuted, fontSize: 14, textAlign: 'center', fontFamily: font.regular },
+  errorTitle: { fontSize: 18, fontFamily: font.extrabold, color: colors.failed },
 
   card: {
     width: '100%',
     maxWidth: 560,
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
     padding: spacing.xl,
+    ...shadow.card,
   },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
-  label: { fontSize: 12, fontWeight: '700', color: colors.textMuted },
-  refNo: { fontSize: 20, fontWeight: '800', color: colors.text, marginTop: 2 },
-  amount: { fontSize: 28, fontWeight: '900', color: colors.brandNavy, marginTop: spacing.lg },
+  label: {
+    fontSize: 11,
+    fontFamily: font.bold,
+    color: colors.textMuted,
+    textTransform: 'uppercase',
+    letterSpacing: 0.6,
+  },
+  refNo: { fontSize: 20, fontFamily: font.extrabold, color: colors.text, marginTop: 2 },
+  amount: { fontSize: 28, fontFamily: font.extrabold, color: colors.accent, marginTop: spacing.lg },
   divider: { height: 1, backgroundColor: colors.border, marginVertical: spacing.lg },
 
   row: {
@@ -106,6 +111,12 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     gap: spacing.lg,
   },
-  rowLabel: { fontSize: 13, color: colors.textMuted, flexShrink: 0 },
-  rowValue: { fontSize: 13, color: colors.text, fontWeight: '600', flexShrink: 1, textAlign: 'right' },
+  rowLabel: { fontSize: 13, color: colors.textMuted, flexShrink: 0, fontFamily: font.regular },
+  rowValue: {
+    fontSize: 13,
+    color: colors.text,
+    fontFamily: font.semibold,
+    flexShrink: 1,
+    textAlign: 'right',
+  },
 });
