@@ -2,9 +2,9 @@ spring:
   application:
     name: payment-gateway-test
   datasource:
-    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:payment_gateway}
-    username: ${DB_USER:app}
-    password: ${DB_PASSWORD:app}
+    url: jdbc:postgresql://${DB_HOST}:${DB_PORT}/${DB_NAME:payment_gateway}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
   jpa:
     hibernate:
       ddl-auto: validate
@@ -16,13 +16,14 @@ spring:
     locations: classpath:db/migration
 
 server:
-  port: 8080
+  address: ${SERVER_ADDRESS}
+  port: ${SERVER_PORT}
 
 # Payment-gateway specific settings
 app:
   security:
     # Shared secret used to simulate SNAP HMAC-SHA256 signature validation.
-    client-secret: ${APP_CLIENT_SECRET:test-super-secret-key}
+    client-secret: ${APP_CLIENT_SECRET}
     # Max clock skew (seconds) allowed between X-TIMESTAMP and server time.
     timestamp-tolerance-seconds: ${APP_TS_TOLERANCE:60}
     # Exposes POST /api/v1/qr/demo/sign so the UI can sign demo requests. DEMO ONLY —
@@ -37,7 +38,7 @@ app:
   cors:
     # Browser origins allowed to call the API (Expo Web/Metro dev servers by default).
     # Comma-separated; matched as patterns. Tighten for production.
-    allowed-origins: ${APP_CORS_ORIGINS:http://localhost:8081,http://localhost:19006,http://localhost:19000,http://localhost:3000}
+    allowed-origins: ${APP_CORS_ORIGINS}
 
 springdoc:
   swagger-ui:

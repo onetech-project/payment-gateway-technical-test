@@ -21,4 +21,4 @@ npm-debug.*
 .project
 .settings/
 .DS_Store
-.superpowers/
+*superpowers*

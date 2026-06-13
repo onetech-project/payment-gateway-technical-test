@@ -1,9 +1,14 @@
 # Payment Gateway Test — API Reference
 
-Base URL: `http://localhost:8080`. Interactive docs: `/swagger-ui/index.html`.
+Base URL: `http://localhost:8080`. Interactive docs: `/swagger-ui/index.html` (operations,
+schemas with examples, header params, and error codes are annotated there).
 
 All write endpoints require `X-TIMESTAMP` and `X-SIGNATURE` headers (see the signature
-recipe in the [README](../README.md)). Read endpoints are unsigned.
+recipe in the [README](../README.md)). A signature is **single-use** and valid for **60
+seconds**, so sign and send in one shot. Read endpoints are unsigned.
+
+The two write flows can be driven without hand-signing in three ways: the **Generate QR** /
+**Pay** buttons in the Expo app, Swagger UI, or the demo signing endpoint below.
 
 ---
 
@@ -140,3 +145,42 @@ Each transaction:
   "paidDate": "2025-07-25T10:28:00Z"
 }
 ```
+
+---
+
+## Demo signing helper · `POST /api/v1/qr/demo/sign`
+
+> **DEMO ONLY.** This endpoint signs whatever you give it, which defeats signature
+> authentication — it exists so the UI and quick demos don't hand-paste signatures. It is
+> gated by `app.security.demo-sign-enabled` (default `true`; set `APP_DEMO_SIGN_ENABLED=false`
+> to remove it) and must never be enabled in a real deployment.
+
+Send the request you intend to sign; get back a fresh timestamp + signature and the
+**canonical body** to send verbatim. This eliminates client/server minification drift — the
+class of mismatch that otherwise causes a valid-looking signature to fail.
+
+**Request**
+```json
+{
+  "method": "POST",
+  "relativeUrl": "/api/v1/qr/generate",
+  "body": {
+    "partnerReferenceNo": "DIRECT-API-NMS-demo1",
+    "merchantId": "EP27842182",
+    "amount": { "value": "10000.00", "currency": "IDR" }
+  }
+}
+```
+
+**Response 200**
+```json
+{
+  "timestamp": "2026-06-13T09:25:00.123Z",
+  "signature": "base64-hmac…",
+  "canonicalBody": "{\"partnerReferenceNo\":\"DIRECT-API-NMS-demo1\",\"merchantId\":\"EP27842182\",\"amount\":{\"value\":\"10000.00\",\"currency\":\"IDR\"}}"
+}
+```
+
+Then POST `canonicalBody` **verbatim** to `relativeUrl` with
+`X-TIMESTAMP: <timestamp>` and `X-SIGNATURE: <signature>` (within 60s, once). This is exactly
+what the app's **Generate QR** / **Pay** forms do under the hood.
